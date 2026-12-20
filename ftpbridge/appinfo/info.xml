@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>ftpbridge</id>
+    <name>FTP Bridge</name>
+    <summary>Access Nextcloud files over explicit and implicit FTPS</summary>
+    <description>Manage FTPS access for the companion gateway. Files are read and written through Nextcloud WebDAV.</description>
+    <version>1.0.0</version>
+    <licence>agpl</licence>
+    <author>FTP Bridge contributors</author>
+    <namespace>FtpBridge</namespace>
+    <types><filesystem/></types>
+    <category>files</category>
+    <category>integration</category>
+    <dependencies>
+        <nextcloud min-version="32" max-version="33"/>
+    </dependencies>
+    <settings>
+        <admin>OCA\FtpBridge\Settings\Admin</admin>
+        <personal>OCA\FtpBridge\Settings\Personal</personal>
+    </settings>
+</info>

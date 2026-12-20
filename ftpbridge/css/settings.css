@@ -1,0 +1,11 @@
+.ftpbridge { max-width: 700px; }
+.ftpbridge form { display: grid; gap: 12px; max-width: 540px; margin-top: 16px; }
+.ftpbridge label { display: grid; gap: 4px; min-width: 0; }
+.ftpbridge input, .ftpbridge select { width: 100%; margin: 0; }
+.ftpbridge .ftpbridge-ports { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+.ftpbridge dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; margin-block: 12px; }
+.ftpbridge dt { color: var(--color-text-maxcontrast); }
+.ftpbridge dd { overflow-wrap: anywhere; margin: 0; }
+.ftpbridge [role=status] { margin-inline-start: 8px; }
+.ftpbridge [role=status].failed { color: var(--color-error-text); }
+.ftpbridge dl > dt, .ftpbridge dl > dd { text-align: start; margin: 0; padding: 0; line-height: 1.55; }

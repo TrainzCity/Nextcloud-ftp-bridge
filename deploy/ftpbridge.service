@@ -1,0 +1,31 @@
+[Unit]
+Description=Nextcloud FTP Bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=/etc/ftpbridge/ftpbridge.env
+LoadCredential=chain:/etc/ftpbridge/fullchain.pem
+LoadCredential=key:/etc/ftpbridge/privkey.pem
+CacheDirectory=ftpbridge
+CacheDirectoryMode=0700
+ExecStart=/usr/local/bin/ftpbridge -url=${NEXTCLOUD_URL} -cert=%d/chain -key=%d/key \
+    -explicit=${EXPLICIT} -implicit=${IMPLICIT} -public-ip=${PUBLIC_IP} \
+    -pasv-min=${PASSIVE_MIN} -pasv-max=${PASSIVE_MAX} \
+    -spool=/var/cache/ftpbridge -max-upload=${MAX_UPLOAD} -max-clients=${MAX_CLIENTS}
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+UMask=0077
+LimitCORE=0
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
