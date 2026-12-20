@@ -27,6 +27,9 @@ $ports = ['explicit' => $l->t('Explicit TLS'), 'implicit' => $l->t('Implicit TLS
                 <?php foreach ($ports as $key => $label): if ($server[$key]): ?>
                     <dt><?php p($label); ?></dt><dd><?php p($server[$key]); ?></dd>
                 <?php endif; endforeach; ?>
+                <?php if ($server['anonymous'] && $server['mode'] !== 'off'): ?>
+                    <dt><?php p($l->t('Anonymous FTP (no TLS)')); ?></dt><dd><?php p($server['anonymous']); ?></dd>
+                <?php endif; ?>
             <?php endif; ?>
             <dt><?php p($l->t('Effective access')); ?></dt>
             <dd><strong data-effective><?php p($modes[$state['effective']]); ?></strong></dd>
@@ -52,6 +55,10 @@ $ports = ['explicit' => $l->t('Explicit TLS'), 'implicit' => $l->t('Implicit TLS
                 <?php endforeach; ?>
             </div>
             <p class="settings-hint"><?php p($l->t('Enter the public ports of the gateway. Zero disables access for that TLS mode. Configure listening ports and certificates on the gateway itself.')); ?></p>
+            <label><?php p($l->t('Anonymous FTP (no TLS)')); ?>
+                <input type="number" required name="anonymous" min="0" max="65535" value="<?php p($server['anonymous']); ?>">
+            </label>
+            <p class="settings-hint"><?php p($l->t('Zero disables anonymous access. A separate port allows anyone to read the public folder configured on the gateway. File names and contents travel unencrypted. Never send passwords or 2FA codes on this port.')); ?></p>
         <?php endif; ?>
         <div><button type="submit" class="primary"><?php p($l->t('Save')); ?></button>
         <span role="status" aria-live="polite" data-saved="<?php p($l->t('Saved')); ?>" data-error="<?php p($l->t('Could not save. Check the settings and try again.')); ?>"></span></div>

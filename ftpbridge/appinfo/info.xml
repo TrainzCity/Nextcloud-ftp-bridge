@@ -4,7 +4,7 @@
     <name>FTP Bridge</name>
     <summary>Access Nextcloud files over explicit and implicit FTPS</summary>
     <description>Manage FTPS access for the companion gateway. Files are read and written through Nextcloud WebDAV.</description>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <licence>agpl</licence>
     <author>FTP Bridge contributors</author>
     <namespace>FtpBridge</namespace>

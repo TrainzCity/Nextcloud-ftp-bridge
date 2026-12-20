@@ -11,7 +11,7 @@ final class Policy {
     public const APP = 'ftpbridge';
     public const MODES = ['off', 'read', 'write'];
     private const DEFAULTS = [
-        'mode' => 'off', 'host' => '', 'explicit' => 2121, 'implicit' => 2990,
+        'mode' => 'off', 'host' => '', 'explicit' => 2121, 'implicit' => 2990, 'anonymous' => 0,
     ];
 
     public function __construct(
@@ -21,20 +21,21 @@ final class Policy {
     ) {}
 
     public function server(): array {
-        return $this->config->getValueArray(self::APP, 'server', self::DEFAULTS);
+        return $this->config->getValueArray(self::APP, 'server', self::DEFAULTS) + self::DEFAULTS;
     }
 
-    public function updateServer(string $mode, string $host, int $explicit, int $implicit): bool {
+    public function updateServer(string $mode, string $host, int $explicit, int $implicit, int $anonymous): bool {
         $host = trim($host);
         if (!in_array($mode, self::MODES, true)
             || ($host !== '' && !filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
                 && !filter_var($host, FILTER_VALIDATE_IP))
-            || min($explicit, $implicit) < 0 || max($explicit, $implicit) > 65535
+            || min($explicit, $implicit, $anonymous) < 0 || max($explicit, $implicit, $anonymous) > 65535
+            || ($anonymous !== 0 && in_array($anonymous, [$explicit, $implicit], true))
             || ($explicit === $implicit && $explicit !== 0)
             || ($mode !== 'off' && ($host === '' || !$explicit && !$implicit))) {
             return false;
         }
-        $this->config->setValueArray(self::APP, 'server', compact('mode', 'host', 'explicit', 'implicit'));
+        $this->config->setValueArray(self::APP, 'server', compact('mode', 'host', 'explicit', 'implicit', 'anonymous'));
         return true;
     }
 

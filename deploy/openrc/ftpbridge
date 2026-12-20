@@ -1,0 +1,25 @@
+#!/sbin/openrc-run
+description="Nextcloud FTP Bridge"
+command="/usr/local/bin/ftpbridge"
+command_user="ftpbridge:ftpbridge"
+command_background=yes
+pidfile="/run/${RC_SVCNAME}.pid"
+umask=0077
+error_logger="logger -t ftpbridge"
+required_files="/etc/ftpbridge/fullchain.pem /etc/ftpbridge/privkey.pem"
+if [ -n "${ANONYMOUS:-}" ]; then
+    required_files="$required_files /etc/ftpbridge/share.token"
+fi
+
+command_args="-url='${NEXTCLOUD_URL}' -cert=/etc/ftpbridge/fullchain.pem -key=/etc/ftpbridge/privkey.pem
+    -explicit='${EXPLICIT}' -implicit='${IMPLICIT}' -anonymous='${ANONYMOUS:-}'
+    -public-ip='${PUBLIC_IP:-}' -pasv-min='${PASSIVE_MIN}' -pasv-max='${PASSIVE_MAX}'
+    -spool=/var/cache/ftpbridge -max-upload='${MAX_UPLOAD}' -max-clients='${MAX_CLIENTS}'"
+
+depend() {
+    need net
+}
+
+start_pre() {
+    checkpath --directory --mode 0700 --owner ftpbridge:ftpbridge /var/cache/ftpbridge
+}

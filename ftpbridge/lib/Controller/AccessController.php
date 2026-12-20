@@ -7,6 +7,7 @@ use OCA\FtpBridge\Service\Policy;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\Authentication\Exceptions\InvalidTokenException;
@@ -31,8 +32,8 @@ final class AccessController extends OCSController {
     }
 
     #[ApiRoute(verb: 'PUT', url: '/api/v1/admin')]
-    public function saveAdmin(string $mode, string $host, int $explicit, int $implicit): DataResponse {
-        if (!$this->policy->updateServer($mode, $host, $explicit, $implicit)) {
+    public function saveAdmin(string $mode, string $host, int $explicit, int $implicit, int $anonymous = 0): DataResponse {
+        if (!$this->policy->updateServer($mode, $host, $explicit, $implicit, $anonymous)) {
             return new DataResponse([], Http::STATUS_BAD_REQUEST);
         }
         return $this->admin();
@@ -51,6 +52,17 @@ final class AccessController extends OCSController {
             return new DataResponse([], Http::STATUS_BAD_REQUEST);
         }
         return $this->personal();
+    }
+
+    // A public switch only. The share token never enters the settings API.
+    #[PublicPage]
+    #[ApiRoute(verb: 'GET', url: '/api/v1/anonymous')]
+    public function anonymous(): DataResponse {
+        $server = $this->policy->server();
+        if (!in_array($server['mode'], ['read', 'write'], true) || $server['anonymous'] <= 0) {
+            return new DataResponse([], Http::STATUS_FORBIDDEN);
+        }
+        return new DataResponse(['mode' => 'read']);
     }
 
     #[NoAdminRequired]

@@ -30,8 +30,15 @@ var (
 )
 
 func (f *cloudFS) send(req *http.Request) (*http.Response, error) {
-	req.SetBasicAuth(f.user, f.password)
-	req.Header.Set("User-Agent", "Nextcloud FTP Bridge/1.0")
+	if f.protocol == guest {
+		if req.Method != "GET" && req.Method != "PROPFIND" {
+			return nil, os.ErrPermission
+		}
+		req.Header.Set("X-Requested-With", "XMLHttpRequest")
+	} else {
+		req.SetBasicAuth(f.user, f.password)
+	}
+	req.Header.Set("User-Agent", "Nextcloud FTP Bridge/1.1")
 	res, err := f.client.Do(req)
 	if err != nil {
 		return nil, errCloud
@@ -54,7 +61,14 @@ func (f *cloudFS) send(req *http.Request) (*http.Response, error) {
 }
 
 func (f *cloudFS) access(write bool) (string, error) {
-	req, err := http.NewRequest("GET", f.base+"/ocs/v2.php/apps/ftpbridge/api/v1/access?format=json&tls="+f.protocol, nil)
+	route := "access?format=json&tls=" + f.protocol
+	if f.protocol == guest {
+		if write {
+			return "", os.ErrPermission
+		}
+		route = "anonymous?format=json"
+	}
+	req, err := http.NewRequest("GET", f.base+"/ocs/v2.php/apps/ftpbridge/api/v1/"+route, nil)
 	if err != nil {
 		return "", errCloud
 	}
@@ -75,6 +89,12 @@ func (f *cloudFS) access(write bool) (string, error) {
 		return "", errCloud
 	}
 	data := result.OCS.Data
+	if f.protocol == guest {
+		if data.Mode != "read" || data.UID != "" {
+			return "", os.ErrPermission
+		}
+		return "", nil
+	}
 	if !validPart(data.UID) || (f.uid != "" && data.UID != f.uid) || (data.Mode != "write" && (write || data.Mode != "read")) {
 		return "", os.ErrPermission
 	}
@@ -85,12 +105,16 @@ func validPart(part string) bool {
 	return part != "" && part != "." && part != ".." && utf8.ValidString(part) && !strings.ContainsAny(part, "/\\\r\n\x00")
 }
 
-// A client path is always relative to the UID returned by the authenticated OCS request.
+// Keep anonymous requests confined to the public DAV endpoint and its fixed share.
 func (f *cloudFS) endpoint(name string) (string, error) {
-	if !validPart(f.uid) || !strings.HasPrefix(name, "/") {
+	root, id := "/remote.php/dav/files/", f.uid
+	if f.protocol == guest {
+		root, id = "/public.php/dav/files/", f.shareToken
+	}
+	if !validPart(id) || !strings.HasPrefix(name, "/") {
 		return "", os.ErrPermission
 	}
-	target := f.base + "/remote.php/dav/files/" + url.PathEscape(f.uid)
+	target := f.base + root + url.PathEscape(id)
 	if name == "/" {
 		return target + "/", nil
 	}
@@ -119,10 +143,10 @@ func (f *cloudFS) request(method, name string, body io.Reader) (*http.Request, e
 }
 
 type entry struct {
-	name, etag string
-	size       int64
-	dir        bool
-	modified   time.Time
+	name, etag    string
+	size          int64
+	dir, readOnly bool
+	modified      time.Time
 }
 
 func (e entry) Name() string       { return e.name }
@@ -131,6 +155,12 @@ func (e entry) IsDir() bool        { return e.dir }
 func (e entry) ModTime() time.Time { return e.modified }
 func (e entry) Sys() any           { return nil }
 func (e entry) Mode() os.FileMode {
+	if e.readOnly {
+		if e.dir {
+			return os.ModeDir | 0555
+		}
+		return 0444
+	}
 	if e.dir {
 		return os.ModeDir | 0700
 	}
@@ -186,7 +216,7 @@ func (f *cloudFS) lookup(name, depth string) (*entry, []os.FileInfo, error) {
 				continue
 			}
 			t, _ := http.ParseTime(prop.Modified)
-			info := &entry{name: path.Base(p), etag: prop.ETag, size: prop.Size, dir: prop.Collection != nil, modified: t}
+			info := &entry{readOnly: f.protocol == guest, name: path.Base(p), etag: prop.ETag, size: prop.Size, dir: prop.Collection != nil, modified: t}
 			if p == base {
 				info.name = path.Base(name)
 				root = info

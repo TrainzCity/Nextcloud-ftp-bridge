@@ -1,10 +1,11 @@
-VERSION := 1.0.0
+VERSION := 1.1.0
 NAME := ftpbridge-$(VERSION)
 APP := $(if $(wildcard appinfo/info.xml),.,ftpbridge)
 APP_PARTS := appinfo lib templates js css l10n
 .PHONY: test release
 
 test:
+	sh -n deploy/openrc/ftpbridge
 	find $(APP)/lib $(APP)/templates -name '*.php' -exec php -l {} \; | awk '{print} !/^No syntax errors/ {failed=1} END {exit failed}'
 	cd gateway && go vet ./... && go test -race ./...
 

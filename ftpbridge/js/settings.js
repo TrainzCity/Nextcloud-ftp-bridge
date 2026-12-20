@@ -10,6 +10,7 @@ document.addEventListener('submit', async event => {
     if (panel.dataset.role === 'admin') {
         body.explicit = Number(body.explicit)
         body.implicit = Number(body.implicit)
+        body.anonymous = Number(body.anonymous)
     }
     button.disabled = true
     status.textContent = ''

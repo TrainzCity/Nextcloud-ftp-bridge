@@ -14,7 +14,9 @@
         "Enter the public ports of the gateway. Zero disables access for that TLS mode. Configure listening ports and certificates on the gateway itself.": "Укажите внешние порты шлюза. Ноль отключает доступ для выбранного режима TLS. Порты прослушивания и сертификаты настраиваются в службе шлюза.",
         "Save": "Сохранить",
         "Saved": "Сохранено",
-        "Could not save. Check the settings and try again.": "Не удалось сохранить. Проверьте настройки и повторите попытку."
+        "Could not save. Check the settings and try again.": "Не удалось сохранить. Проверьте настройки и повторите попытку.",
+        "Anonymous FTP (no TLS)": "Анонимный FTP без TLS",
+        "Zero disables anonymous access. A separate port allows anyone to read the public folder configured on the gateway. File names and contents travel unencrypted. Never send passwords or 2FA codes on this port.": "Ноль отключает анонимный доступ. Отдельный порт открывает всем чтение публичной папки, заданной на шлюзе. Имена и содержимое файлов передаются без шифрования. Не отправляйте на этот порт пароли и коды 2FA."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14) ? 2 : 3);"
 }

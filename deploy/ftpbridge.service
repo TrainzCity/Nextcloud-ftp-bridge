@@ -13,6 +13,7 @@ CacheDirectory=ftpbridge
 CacheDirectoryMode=0700
 ExecStart=/usr/local/bin/ftpbridge -url=${NEXTCLOUD_URL} -cert=%d/chain -key=%d/key \
     -explicit=${EXPLICIT} -implicit=${IMPLICIT} -public-ip=${PUBLIC_IP} \
+    -anonymous=${ANONYMOUS} -share-file=%d/share \
     -pasv-min=${PASSIVE_MIN} -pasv-max=${PASSIVE_MAX} \
     -spool=/var/cache/ftpbridge -max-upload=${MAX_UPLOAD} -max-clients=${MAX_CLIENTS}
 Restart=on-failure
